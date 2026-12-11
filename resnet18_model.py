@@ -4,6 +4,7 @@ from torchvision.models import ResNet18_Weights, resnet18
 
 MODES = ["feature_extraction", "partial_fine_tuning", "full_fine_tuning"]
 
+
 class ResNet18Smile(nn.Module):
     def __init__(self, mode="feature_extraction", pretrained=True):
         super().__init__()
@@ -59,31 +60,32 @@ def build_model(mode="feature_extraction", pretrained=True):
     return ResNet18Smile(mode=mode, pretrained=pretrained)
 
 
+def get_optimizer_groups(model, backbone_lr=1e-4, head_lr=1e-3):
+    # using different learning rates for backbone and head
+    backbone_params = []
+    head_params = []
+
+    for name, param in model.named_parameters():
+        if not param.requires_grad:
+            continue
+
+        if name.startswith("backbone.fc."):
+            head_params.append(param)
+        else:
+            backbone_params.append(param)
+
+    param_groups = []
+
+    if backbone_params:
+        param_groups.append({"params": backbone_params, "lr": backbone_lr})
+
+    if head_params:
+        param_groups.append({"params": head_params, "lr": head_lr})
+
+    return param_groups
+
+
 def count_parameters(model):
     total = sum(p.numel() for p in model.parameters())
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-
     return total, trainable
-
-
-if __name__ == "__main__":
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-    for mode in MODES:
-        model = build_model(mode=mode, pretrained=True).to(device)
-
-        total, trainable = count_parameters(model)
-
-        sample = torch.randn(4, 3, 128, 128).to(device)
-
-        model.eval()
-        with torch.no_grad():
-            output = model(sample)
-
-        print(f"\nMode: {mode}")
-        print("Output shape:", output.shape)
-        print("Total parameters:", f"{total:,}")
-        print("Trainable parameters:", f"{trainable:,}")
-        print("Device:", device)
-
-        del model
