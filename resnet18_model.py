@@ -2,7 +2,9 @@ import torch
 from torch import nn
 from torchvision.models import ResNet18_Weights, resnet18
 
-MODES = ["feature_extraction", "partial_fine_tuning", "full_fine_tuning"]
+# MODES = ["feature_extraction", "partial_fine_tuning", "full_fine_tuning"]
+MODES = ["full_fine_tuning"]
+
 
 
 class ResNet18Smile(nn.Module):
