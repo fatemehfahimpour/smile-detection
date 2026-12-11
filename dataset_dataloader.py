@@ -9,22 +9,22 @@ from preprocess import OUTPUT_DIR, PROCESSED_DIR
 BATCH_SIZE = 32
 NUM_WORKERS = 0
 
+IMAGENET_MEAN = [0.485, 0.456, 0.406]
+IMAGENET_STD = [0.229, 0.224, 0.225]
+
 train_transform = transforms.Compose([
     transforms.ToPILImage(),
     transforms.RandomHorizontalFlip(p=0.5),
     transforms.RandomRotation(degrees=8),
-    transforms.ColorJitter(
-        brightness=0.15,
-        contrast=0.15,
-        saturation=0.1,
-        hue=0.02
-    ),
-    transforms.ToTensor()  # scaling
+    transforms.ColorJitter(brightness=0.15, contrast=0.15, saturation=0.1, hue=0.02),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)
 ])
 
 test_transform = transforms.Compose([
     transforms.ToPILImage(),
-    transforms.ToTensor()
+    transforms.ToTensor(),
+    transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)
 ])
 
 
@@ -90,5 +90,3 @@ if __name__ == '__main__':
     print("Image min:", images.min().item())
     print("Image max:", images.max().item())
     print("Labels:", labels)
-
-
