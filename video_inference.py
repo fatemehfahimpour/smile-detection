@@ -18,7 +18,7 @@ YUNET_MODEL_PATH = Path("models/face_detection_yunet_2023mar.onnx")
 INPUT_VIDEO = Path("video/input.mp4")
 OUTPUT_VIDEO = Path("video_results/output.mp4")
 
-USE_WEBCAM = False
+USE_WEBCAM = True
 WEBCAM_ID = 0
 
 OUTPUT_SIZE = 128
@@ -48,6 +48,7 @@ INFERENCE_TRANSFORM = transforms.Compose([
     transforms.ToTensor(),
     transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)
 ])
+
 
 # Load YuNet
 def initialize_detector():
@@ -108,6 +109,7 @@ def detect_face(frame, detector):
 
     return largest_face
 
+
 # Crop Face
 def crop_face(frame, face):
     x, y, w, h = face[:4].astype(int)
@@ -132,6 +134,7 @@ def crop_face(frame, face):
 
     return cropped, landmarks
 
+
 # Face Alignment
 def align_face(cropped, landmarks):
     transform_matrix, _ = cv2.estimateAffinePartial2D(
@@ -154,6 +157,7 @@ def align_face(cropped, landmarks):
 
     return aligned
 
+
 # Smile Prediction
 def predict_smile(aligned_face, model, threshold):
     rgb_image = cv2.cvtColor(aligned_face, cv2.COLOR_BGR2RGB)
@@ -168,6 +172,7 @@ def predict_smile(aligned_face, model, threshold):
     prediction = int(probability >= threshold)
 
     return prediction, probability
+
 
 def draw_prediction(frame, face, prediction, probability):
     x, y, w, h = face[:4].astype(int)
@@ -299,15 +304,3 @@ def process_video():
 
 if __name__ == "__main__":
     process_video()
-
-
-
-
-
-
-
-
-
-
-
-
