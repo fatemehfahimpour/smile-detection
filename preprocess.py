@@ -4,6 +4,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 IMAGE_DIR = Path("genki4k/files")
 LABELS_PATH = Path("genki4k/labels.txt")
@@ -147,6 +148,33 @@ def save_results(results):
     print(f"Log saved to: {LOG_PATH}")
 
 
+def create_splits():
+    labels = load_labels()
+    log = pd.read_csv(LOG_PATH)
+
+    successful_files = log[log["status"] == "success"][["filename"]]
+    df = labels.merge(successful_files, on="filename", how="inner")
+
+    df = df[df["filename"].apply(lambda name: (PROCESSED_DIR / name).is_file())].copy()
+    df["smile"] = df["smile"].astype(int)
+
+    train_df, temp_df = train_test_split(df, test_size=0.3, random_state=42, shuffle=True, stratify=df["smile"])
+    val_df, test_df = train_test_split(temp_df, test_size=0.5, random_state=42, shuffle=True, stratify=temp_df["smile"])
+
+    split_dir = OUTPUT_DIR / "splits"
+    split_dir.mkdir(exist_ok=True)
+
+    columns = ["image_id", "filename", "smile", "yaw", "pitch", "roll"]
+
+    train_df[columns].to_csv(split_dir / "train.csv", index=False)
+    val_df[columns].to_csv(split_dir / "validation.csv", index=False)
+    test_df[columns].to_csv(split_dir / "test.csv", index=False)
+
+    for name, data in [("Train", train_df), ("Validation", val_df), ("Test", test_df)]:
+        print(f"\n{name}: {len(data)} images")
+        print(data["smile"].value_counts().sort_index())
+
+
 def preprocess():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
@@ -215,3 +243,4 @@ def preprocess():
 
 if __name__ == "__main__":
     preprocess()
+    create_splits()
