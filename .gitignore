@@ -3,6 +3,7 @@ genki4k
 processed_data
 video
 video_results
+models
 
 # Model weights and checkpoints
 *.pth
