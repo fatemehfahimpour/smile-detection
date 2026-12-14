@@ -82,6 +82,8 @@ def train_model(model, model_name, mode, train_loader, val_loader, param_groups,
     checkpoint_dir = Path(checkpoint_dir)
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
+    mode = mode if mode is not None else "default"
+
     checkpoint_path = checkpoint_dir / f"{model_name}_{mode}_best.pth"
     history_path = checkpoint_dir / f"{model_name}_{mode}_history.csv"
 
