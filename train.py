@@ -17,6 +17,7 @@ def run_training(
 ):
     model_kwargs = model_kwargs or {}
     optimizer_kwargs = optimizer_kwargs or {}
+    checkpoint_dir = Path(checkpoint_dir)
 
     if dataloaders is None:
         train_loader, val_loader, test_loader = create_dataloaders()
